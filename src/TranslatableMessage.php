@@ -21,6 +21,7 @@ use JsonSerializable;
 use MessageFormatter;
 use Stringable;
 use Symfony\Component\Translation\TranslatorBagInterface;
+use Symfony\Contracts\Translation\TranslatableInterface as SymfonyTranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 
@@ -59,9 +60,10 @@ final class TranslatableMessage implements TranslatableMessageInterface
      *
      * If the translator knows its catalogues (`TranslatorBagInterface`, like
      * Symfony's) and has no entry for the message, the message is formatted as
-     * it is by `__toString()`. Without an entry, Symfony does not apply ICU: it
-     * would replace the name of each parameter inside the braces, leaving
-     * `{value}` in the text.
+     * it is written, as `__toString()` does, and the messages inside its
+     * parameters are translated by the translator. Without an entry, Symfony
+     * does not apply ICU: it would replace the name of each parameter inside the
+     * braces, leaving `{value}` in the text.
      *
      * @param TranslatorInterface $translator The translator to use.
      * @param string|null $locale The locale to translate to or `null` for
@@ -78,7 +80,12 @@ final class TranslatableMessage implements TranslatableMessageInterface
             $translator instanceof TranslatorBagInterface
             && !$translator->getCatalogue($locale)->has($this->message, $this->domain ?? 'messages')
         ) {
-            return (string) $this;
+            return $this->format(array_map(
+                fn (mixed $value) => $value instanceof SymfonyTranslatableInterface
+                    ? $value->trans($translator, $locale)
+                    : $this->normalizeParameter($value, true),
+                $this->parameters
+            ));
         }
 
         return $translator->trans(
@@ -98,23 +105,7 @@ final class TranslatableMessage implements TranslatableMessageInterface
      */
     public function __toString(): string
     {
-        try {
-            $formatter = new MessageFormatter(
-                $this->defaultLocale ?? 'en',
-                $this->message
-            );
-        } catch (IntlException $e) {
-            return $this->message;
-        }
-
-        $result = $formatter->format($this->normalizeParameters(true));
-
-        if ($result === false) {
-            // Log error if needed: intl_get_error_message().
-            return $this->message;
-        }
-
-        return $result;
+        return $this->format($this->normalizeParameters(true));
     }
 
     /**
@@ -186,6 +177,35 @@ final class TranslatableMessage implements TranslatableMessageInterface
         }
 
         return $value instanceof Throwable ? $value->getMessage() : $value;
+    }
+
+    /**
+     * Formats the message as it is written, with ICU, in its default locale.
+     *
+     * @param array<string, mixed> $parameters The parameters, as ICU can write
+     * them.
+     * @return string The formatted message. If ICU formatting fails, returns
+     * the raw message as fallback.
+     */
+    private function format(array $parameters): string
+    {
+        try {
+            $formatter = new MessageFormatter(
+                $this->defaultLocale ?? 'en',
+                $this->message
+            );
+        } catch (IntlException $e) {
+            return $this->message;
+        }
+
+        $result = $formatter->format($parameters);
+
+        if ($result === false) {
+            // Log error if needed: intl_get_error_message().
+            return $this->message;
+        }
+
+        return $result;
     }
 
     /**

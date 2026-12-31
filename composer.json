@@ -27,19 +27,19 @@
     "require": {
         "php": "^8.5",
         "ext-intl": "*",
-        "symfony/translation-contracts": "^3.7",
-        "symfony/yaml": "^8.1",
-        "symfony/translation": "^8.1"
+        "symfony/translation-contracts": "^3.8",
+        "symfony/yaml": "^8.2",
+        "symfony/translation": "^8.2"
     },
     "require-dev": {
         "ext-xdebug": "*",
         "friendsofphp/php-cs-fixer": "^3.95",
-        "phpstan/phpstan": "^2.2",
-        "phpunit/phpunit": "^13.4",
-        "symfony/config": "^8.1",
-        "symfony/dependency-injection": "^8.1",
-        "nikic/php-parser": "^5.9",
-        "infection/infection": "^0.35.10"
+        "phpstan/phpstan": "^2.4",
+        "phpunit/phpunit": "^13.5",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "nikic/php-parser": "^5.10",
+        "infection/infection": "^0.35.15"
     },
     "suggest": {
         "nikic/php-parser": "Required by Derafu\\Translation\\Lint (reads the code to find the messages that are built to be translated)."
@@ -51,7 +51,7 @@
         "phpcs": "vendor/bin/php-cs-fixer fix -v --dry-run --diff --config=php-cs-fixer.php",
         "infection": "XDEBUG_MODE=coverage vendor/bin/infection --threads=max --no-progress --with-uncovered",
         "phpstan": "vendor/bin/phpstan analyse --configuration=phpstan.neon --memory-limit=1G",
-        "phpstan-export": "vendor/bin/phpstan analyse --configuration=phpstan.neon --level 9 --generate-baseline",
+        "phpstan-export": "vendor/bin/phpstan analyse --configuration=phpstan.neon --level 10 --generate-baseline",
         "build": "npm run build"
     },
     "minimum-stability": "dev",

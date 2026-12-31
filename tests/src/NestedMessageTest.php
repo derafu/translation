@@ -156,6 +156,30 @@ final class NestedMessageTest extends TestCase
         $this->assertSame('No se pudo cargar: Cannot read a.txt.', $outer->trans($translator));
     }
 
+    /**
+     * A message that the translator has, inside one that it does not have: the
+     * one around is as it is written and the one inside is translated.
+     */
+    public function testAMessageThatTheTranslatorHasIsTranslatedInsideOneThatItDoesNotHave(): void
+    {
+        $translator = $this->translator(['Cannot read {file}.' => 'No se puede leer {file}.']);
+
+        $this->assertSame(
+            'Failed to load: No se puede leer a.txt.',
+            (new TranslatableException(['Failed to load: {message}', 'message' => $this->inner()]))->trans($translator)
+        );
+        $this->assertSame(
+            'Failed to load: No se puede leer a.txt.',
+            (new TranslatableMessage('Failed to load: {message}', ['message' => new TranslatableMessage('Cannot read {file}.', ['file' => 'a.txt'], 'errors')], 'errors'))->trans($translator)
+        );
+        // The parameters that are not translatable are the ones of a message
+        // that is formatted without a translator.
+        $this->assertSame(
+            'Failed to load [1,2]: The disk is full.',
+            (new TranslatableMessage('Failed to load {list}: {message}', ['list' => [1, 2], 'message' => new RuntimeException('The disk is full.')], 'errors'))->trans($translator)
+        );
+    }
+
     public function testAnExceptionThatIsNotTranslatableAsAParameterIsItsMessage(): void
     {
         $message = new TranslatableMessage(

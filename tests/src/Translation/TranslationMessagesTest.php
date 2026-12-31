@@ -45,6 +45,8 @@ final class TranslationMessagesTest extends TestCase
 
         $this->assertSame(
             [
+                'Derafu\\Translation\\MessageTranslator::trans: '
+                    . 'new \\Derafu\\Translation\\TranslatableMessage($id, $parameters, $domain ?? $this->domain, $locale ?? $this->locale)',
                 'Derafu\\Translation\\Trait\\TranslatableExceptionTrait::normalizeMessage: '
                     . 'new \\Derafu\\Translation\\TranslatableMessage($msg, $parameters, $this->defaultDomain, $this->defaultLocale)',
                 'Derafu\\Translation\\Trait\\TranslatableExceptionTrait::normalizeMessage: '
